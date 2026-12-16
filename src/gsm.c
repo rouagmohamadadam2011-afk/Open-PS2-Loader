@@ -26,6 +26,7 @@ static int gGSMVMode;    // See the related predef_vmode
 static int gGSMXOffset;  // 0 - Off, Any other positive or negative value - Relative position for X Offset
 static int gGSMYOffset;  // 0 - Off, Any other positive or negative value - Relative position for Y Offset
 static int gGSMFIELDFix; // Enables/disables the FIELD flipping emulation option. 0 for Off, 1 for On.
+int gGSMHScale = 0;
 
 void InitGSMConfig(config_set_t *configSet)
 {
@@ -37,6 +38,7 @@ void InitGSMConfig(config_set_t *configSet)
     gGSMVMode = 0;
     gGSMXOffset = 0;
     gGSMYOffset = 0;
+    gGSMHScale = 0;
     gGSMFIELDFix = 0;
 
     if (configGetInt(configSet, CONFIG_ITEM_GSMSOURCE, &gGSMSource)) {
@@ -44,12 +46,14 @@ void InitGSMConfig(config_set_t *configSet)
         if (configGetInt(configSet, CONFIG_ITEM_ENABLEGSM, &gEnableGSM) && gEnableGSM) {
             configGetInt(configSet, CONFIG_ITEM_GSMVMODE, &gGSMVMode);
             configGetInt(configSet, CONFIG_ITEM_GSMXOFFSET, &gGSMXOffset);
+             configGetInt(configSet, CONFIG_ITEM_GSMHSCALE, &gGSMHScale);
             configGetInt(configSet, CONFIG_ITEM_GSMYOFFSET, &gGSMYOffset);
             configGetInt(configSet, CONFIG_ITEM_GSMFIELDFIX, &gGSMFIELDFix);
         }
     } else {
         if (configGetInt(configGame, CONFIG_ITEM_ENABLEGSM, &gEnableGSM) && gEnableGSM) {
             configGetInt(configGame, CONFIG_ITEM_GSMVMODE, &gGSMVMode);
+            configGetInt(configGame, CONFIG_ITEM_GSMHSCALE, &gGSMHScale);
             configGetInt(configGame, CONFIG_ITEM_GSMXOFFSET, &gGSMXOffset);
             configGetInt(configGame, CONFIG_ITEM_GSMYOFFSET, &gGSMYOffset);
             configGetInt(configGame, CONFIG_ITEM_GSMFIELDFIX, &gGSMFIELDFix);
@@ -138,12 +142,45 @@ void PrepareGSM(char *cmdline, struct GsmConfig_t *config)
     }
 
     FIELD_fix = gGSMFIELDFix != 0 ? 1 : 0;
+    u64 custom_display = predef_vmode[gGSMVMode].display;
+    if (gGSMHScale != 0) {
+        int scale = gGSMHScale;
+        if (scale > 40) scale = 40;
+        if (scale < -40) scale = -40;
+
+        u64 dx = custom_display & 0xFFFULL;
+        u64 dy = (custom_display >> 12) & 0x7FFULL;
+        u64 magh = (custom_display >> 23) & 0xFULL;
+        u64 magv = (custom_display >> 27) & 0x3ULL;
+        u64 dw = (custom_display >> 32) & 0xFFFULL;
+        u64 dh = (custom_display >> 44) & 0x7FFULL;
+
+        int new_dw = (int)dw + (scale * 35);
+        if (new_dw < 1920) new_dw = 1920;
+        if (new_dw > 3900) new_dw = 3900;
+
+        int new_dh = (int)dh + (scale * 4);
+        if (new_dh < 200) new_dh = 200;
+        if (new_dh > 620) new_dh = 620;
+
+        int new_dx = (int)dx - (scale * 3);
+        int new_dy = (int)dy - (scale / 2);
+        if (new_dx < 260) new_dx = 260;
+        if (new_dy < 24) new_dy = 24;
+
+        custom_display = ((u64)new_dx & 0xFFFULL) |
+                         (((u64)new_dy & 0x7FFULL) << 12) |
+                         ((magh & 0xFULL) << 23) |
+                         ((magv & 0x3ULL) << 27) |
+                         (((u64)new_dw & 0xFFFULL) << 32) |
+                         (((u64)new_dh & 0x7FFULL) << 44);
+    }
 
     if (cmdline) {
         sprintf(cmdline, "%hhu %hhu %hhu %llu %llu %hu %u %u %d %d %d", predef_vmode[gGSMVMode].interlace,
                 predef_vmode[gGSMVMode].mode,
                 predef_vmode[gGSMVMode].ffmd,
-                predef_vmode[gGSMVMode].display,
+                custom_display,
                 predef_vmode[gGSMVMode].syncv,
                 ((predef_vmode[gGSMVMode].ffmd) << 1) | (predef_vmode[gGSMVMode].interlace),
                 (u32)gGSMXOffset,
@@ -157,7 +194,7 @@ void PrepareGSM(char *cmdline, struct GsmConfig_t *config)
         config->interlace = predef_vmode[gGSMVMode].interlace;
         config->mode = predef_vmode[gGSMVMode].mode;
         config->ffmd = predef_vmode[gGSMVMode].ffmd;
-        config->display = predef_vmode[gGSMVMode].display;
+        config->display = custom_display;
         config->syncv = predef_vmode[gGSMVMode].syncv;
         config->smode2 = ((predef_vmode[gGSMVMode].ffmd) << 1) | (predef_vmode[gGSMVMode].interlace);
         config->dx_offset = (u32)gGSMXOffset;
