@@ -169,14 +169,9 @@ void PrepareGSM(char *cmdline, struct GsmConfig_t *config)
         int new_dh = (int)dh + (vscale * 8);
         if (new_dh < 200) new_dh = 200;
         if (new_dh > 720) new_dh = 720;
-
-        int new_dx = (int)dx - (hscale * 3);
-        int new_dy = (int)dy - (vscale / 2);
-        if (new_dx < 260) new_dx = 260;
-        if (new_dy < 24) new_dy = 24;
-
-        custom_display = ((u64)new_dx & 0xFFFULL) |
-                         (((u64)new_dy & 0x7FFULL) << 12) |
+      
+          custom_display = (dx & 0xFFFULL) |
+                         ((dy & 0x7FFULL) << 12) |
                          ((magh & 0xFULL) << 23) |
                          ((magv & 0x3ULL) << 27) |
                          (((u64)new_dw & 0xFFFULL) << 32) |
