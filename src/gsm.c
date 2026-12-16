@@ -27,6 +27,7 @@ static int gGSMXOffset;  // 0 - Off, Any other positive or negative value - Rela
 static int gGSMYOffset;  // 0 - Off, Any other positive or negative value - Relative position for Y Offset
 static int gGSMFIELDFix; // Enables/disables the FIELD flipping emulation option. 0 for Off, 1 for On.
 int gGSMHScale = 0;
+int gGSMVScale = 0;
 
 void InitGSMConfig(config_set_t *configSet)
 {
@@ -39,6 +40,7 @@ void InitGSMConfig(config_set_t *configSet)
     gGSMXOffset = 0;
     gGSMYOffset = 0;
     gGSMHScale = 0;
+    gGSMVScale = 0;
     gGSMFIELDFix = 0;
 
     if (configGetInt(configSet, CONFIG_ITEM_GSMSOURCE, &gGSMSource)) {
@@ -46,12 +48,14 @@ void InitGSMConfig(config_set_t *configSet)
         if (configGetInt(configSet, CONFIG_ITEM_ENABLEGSM, &gEnableGSM) && gEnableGSM) {
             configGetInt(configSet, CONFIG_ITEM_GSMVMODE, &gGSMVMode);
             configGetInt(configSet, CONFIG_ITEM_GSMXOFFSET, &gGSMXOffset);
+            configGetInt(configSet, CONFIG_ITEM_GSMVSCALE, &gGSMVScale);
              configGetInt(configSet, CONFIG_ITEM_GSMHSCALE, &gGSMHScale);
             configGetInt(configSet, CONFIG_ITEM_GSMYOFFSET, &gGSMYOffset);
             configGetInt(configSet, CONFIG_ITEM_GSMFIELDFIX, &gGSMFIELDFix);
         }
     } else {
         if (configGetInt(configGame, CONFIG_ITEM_ENABLEGSM, &gEnableGSM) && gEnableGSM) {
+            configGetInt(configGame, CONFIG_ITEM_GSMVSCALE, &gGSMVScale);
             configGetInt(configGame, CONFIG_ITEM_GSMVMODE, &gGSMVMode);
             configGetInt(configGame, CONFIG_ITEM_GSMHSCALE, &gGSMHScale);
             configGetInt(configGame, CONFIG_ITEM_GSMXOFFSET, &gGSMXOffset);
@@ -143,10 +147,13 @@ void PrepareGSM(char *cmdline, struct GsmConfig_t *config)
 
     FIELD_fix = gGSMFIELDFix != 0 ? 1 : 0;
     u64 custom_display = predef_vmode[gGSMVMode].display;
-    if (gGSMHScale != 0) {
-        int scale = gGSMHScale;
-        if (scale > 40) scale = 40;
-        if (scale < -40) scale = -40;
+       if (gGSMHScale != 0 || gGSMVScale != 0) {
+        int hscale = gGSMHScale;
+        int vscale = gGSMVScale;
+        if (hscale > 40) hscale = 40;
+        if (hscale < -40) hscale = -40;
+        if (vscale > 40) vscale = 40;
+        if (vscale < -40) vscale = -40;
 
         u64 dx = custom_display & 0xFFFULL;
         u64 dy = (custom_display >> 12) & 0x7FFULL;
@@ -155,16 +162,16 @@ void PrepareGSM(char *cmdline, struct GsmConfig_t *config)
         u64 dw = (custom_display >> 32) & 0xFFFULL;
         u64 dh = (custom_display >> 44) & 0x7FFULL;
 
-        int new_dw = (int)dw + (scale * 35);
+        int new_dw = (int)dw + (hscale * 35);
         if (new_dw < 1920) new_dw = 1920;
-        if (new_dw > 3900) new_dw = 3900;
+        if (new_dw > 3250) new_dw = 3250;
 
-        int new_dh = (int)dh + (scale * 4);
+        int new_dh = (int)dh + (vscale * 8);
         if (new_dh < 200) new_dh = 200;
-        if (new_dh > 620) new_dh = 620;
+        if (new_dh > 720) new_dh = 720;
 
-        int new_dx = (int)dx - (scale * 3);
-        int new_dy = (int)dy - (scale / 2);
+        int new_dx = (int)dx - (hscale * 3);
+        int new_dy = (int)dy - (vscale / 2);
         if (new_dx < 260) new_dx = 260;
         if (new_dy < 24) new_dy = 24;
 
@@ -175,6 +182,7 @@ void PrepareGSM(char *cmdline, struct GsmConfig_t *config)
                          (((u64)new_dw & 0xFFFULL) << 32) |
                          (((u64)new_dh & 0x7FFULL) << 44);
     }
+
 
     if (cmdline) {
         sprintf(cmdline, "%hhu %hhu %hhu %llu %llu %hu %u %u %d %d %d", predef_vmode[gGSMVMode].interlace,
