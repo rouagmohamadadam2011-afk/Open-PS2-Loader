@@ -219,15 +219,20 @@ int rmSetMode(int force)
         gsGlobal->OffsetX = ((4096 - gsGlobal->Width) / 2) * 16;
         gsGlobal->OffsetY = ((4096 - gsGlobal->Height) / 2) * 16;
 
-        if (hires) {
-            gsKit_hires_init_screen(gsGlobal, rm_mode_table[vmode].passes);
-        } else {
-            gsKit_init_screen(gsGlobal);
-            gsKit_mode_switch(gsGlobal, GS_ONESHOT);
-        }
+          if (hires) {
+        gsKit_hires_init_screen(gsGlobal, rm_mode_table[vmode].passes);
+    } else {
+        gsKit_init_screen(gsGlobal);
+        gsGlobal->DH -= 60;
+        gsGlobal->StartY += 30;
+        gsGlobal->DW = 3200;
+        gsGlobal->StartX = 312;
+        gsKit_mode_switch(gsGlobal, GS_ONESHOT);
+    }
 
-        gsKit_set_test(gsGlobal, GS_ZTEST_OFF);
-        gsKit_set_primalpha(gsGlobal, gDefaultAlpha, 0);
+    gsKit_set_test(gsGlobal, GS_ZTEST_OFF);
+    gsKit_set_primalpha(gsGlobal, gDefaultAlpha, 0);
+
 
         // reset the contents of the screen to avoid garbage being displayed
         if (hires) {
