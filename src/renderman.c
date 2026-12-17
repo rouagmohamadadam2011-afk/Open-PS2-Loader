@@ -222,12 +222,13 @@ int rmSetMode(int force)
           if (hires) {
         gsKit_hires_init_screen(gsGlobal, rm_mode_table[vmode].passes);
     } else {
-        gsKit_init_screen(gsGlobal);
-        gsGlobal->DH -= 60;
-        gsGlobal->StartY += 30;
-        gsGlobal->DW = 3200;
-        gsGlobal->StartX = 312;
+              gsKit_init_screen(gsGlobal);
+        gsGlobal->DH -= 48;
+        gsGlobal->StartY += 24;
+        gsGlobal->DW += 320;
+        gsGlobal->StartX -= 160;
         gsKit_mode_switch(gsGlobal, GS_ONESHOT);
+
     }
 
     gsKit_set_test(gsGlobal, GS_ZTEST_OFF);
