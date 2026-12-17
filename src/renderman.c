@@ -222,11 +222,7 @@ int rmSetMode(int force)
           if (hires) {
         gsKit_hires_init_screen(gsGlobal, rm_mode_table[vmode].passes);
     } else {
-              gsKit_init_screen(gsGlobal);
-        gsGlobal->DH -= 48;
-        gsGlobal->StartY += 24;
-        gsGlobal->DW += 320;
-        gsGlobal->StartX -= 160;
+              gsKit_init_screen(gsGlobal);]
         gsKit_mode_switch(gsGlobal, GS_ONESHOT);
 
     }
@@ -250,6 +246,13 @@ int rmSetMode(int force)
     rmSetDisplayOffset(gXOff, gYOff);
     rmSetOverscan(gOverscan);
     rmSetAspectRatio((gWideScreen == 0) ? RM_ARATIO_4_3 : RM_ARATIO_16_9);
+ if (!hires) {
+     gsGlobal->DH -= 48;
+     gsGlobal->StartY += 24;
+     gsGlobal->DW += 320;
+     gsGlobal->StartX -= 160;
+     gsKit_mode_switch(gsGlobal, GS_ONESHOT);
+ }
 
     return changed;
 }
