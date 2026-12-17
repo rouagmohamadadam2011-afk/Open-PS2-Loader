@@ -277,7 +277,8 @@ void rmEnd(void)
 /** If txt is null, don't use DIM_UNDEF size */
 #define X_SCALE(x) (((((x)*iDisplayWidth) / 640) * 108) / 100)
 #define Y_SCALE(y) (((((y)*iDisplayHeight) / 480) * 86) / 100)
-
+static void rmSetupQuad(GSTEXTURE *txt, int x, int y, short aligned, int w, int h, short scaled, u64 color, rm_quad_t *q)
+{
     if (w == DIM_UNDEF)
         w = txt->Width;
     if (h == DIM_UNDEF)
