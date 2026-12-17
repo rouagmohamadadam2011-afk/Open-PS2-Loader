@@ -222,7 +222,7 @@ int rmSetMode(int force)
           if (hires) {
         gsKit_hires_init_screen(gsGlobal, rm_mode_table[vmode].passes);
     } else {
-              gsKit_init_screen(gsGlobal);]
+              gsKit_init_screen(gsGlobal);
         gsKit_mode_switch(gsGlobal, GS_ONESHOT);
 
     }
