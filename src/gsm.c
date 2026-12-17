@@ -156,31 +156,32 @@ void PrepareGSM(char *cmdline, struct GsmConfig_t *config)
     u64 dw = (custom_display >> 32) & 0xFFFULL;
     u64 dh = (custom_display >> 44) & 0x7FFULL;
 
-      int add_w = 320 + (gGSMHScale * 32);
-    int new_dw = (int)dw + add_w;
-    if (new_dw < 1920) new_dw = 1920;
-    if (new_dw > 3840) new_dw = 3840;
-    int actual_add_w = new_dw - (int)dw;
+      int add_w = 640 + (gGSMHScale * 32);
+ int new_dw = (int)dw + add_w;
+ if (new_dw < 1920) new_dw = 1920;
+ if (new_dw > 3840) new_dw = 3840;
+ int actual_add_w = new_dw - (int)dw;
 
-    int new_dx = (int)dx - (actual_add_w / 2);
-    if (new_dx < 160) new_dx = 160;
+ int new_dx = (int)dx - (actual_add_w / 2);
+ if (new_dx < 160) new_dx = 160;
 
-    int add_h = -32 + (gGSMVScale * 4);
-    int new_dh = (int)dh + add_h;
-    if (new_dh < 200) new_dh = 200;
-    if (new_dh > 720) new_dh = 720;
+ int add_h = -16 + (gGSMVScale * 4);
+ int new_dh = (int)dh + add_h;
+ if (new_dh < 200) new_dh = 200;
+ if (new_dh > 720) new_dh = 720;
 
-    int new_dy = (int)dy + 4;
-    if (new_dy < 16) new_dy = 16;
+ int new_dy = (int)dy + 18;
+ if (new_dy < 16) new_dy = 16;
 
-    custom_display = ((u64)new_dx & 0xFFFULL) |
-                     (((u64)new_dy & 0x7FFULL) << 12) |
-                     ((magh & 0xFULL) << 23) |
-                     ((magv & 0x3ULL) << 27) |
-                     (((u64)new_dw & 0xFFFULL) << 32) |
-                     (((u64)new_dh & 0x7FFULL) << 44);
+ custom_display = ((u64)new_dx & 0xFFFULL) |
+                  (((u64)new_dy & 0x7FFULL) << 12) |
+                  ((magh & 0xFULL) << 23) |
+                  ((magv & 0x3ULL) << 27) |
+                  (((u64)new_dw & 0xFFFULL) << 32) |
+                  (((u64)new_dh & 0x7FFULL) << 44);
 
-    if (add_h > 40) {
+ if (1) {
+
 
         u64 vdp = (custom_syncv >> 32) & 0x7FFULL;
         u64 vfp = (custom_syncv >> 43) & 0x3FFULL;
