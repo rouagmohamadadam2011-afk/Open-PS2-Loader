@@ -248,8 +248,6 @@ int rmSetMode(int force)
     rmSetAspectRatio((gWideScreen == 0) ? RM_ARATIO_4_3 : RM_ARATIO_16_9);
      gsGlobal->DH -= 48;
      gsGlobal->StartY += 24;
-     gsGlobal->DW += 320;
-     gsGlobal->StartX -= 160;
      gsKit_mode_switch(gsGlobal, GS_ONESHOT);
  
     return changed;
