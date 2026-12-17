@@ -146,36 +146,49 @@ void PrepareGSM(char *cmdline, struct GsmConfig_t *config)
     }
 
     FIELD_fix = gGSMFIELDFix != 0 ? 1 : 0;
-    u64 custom_display = predef_vmode[gGSMVMode].display;
-       if (gGSMHScale != 0 || gGSMVScale != 0) {
-        int hscale = gGSMHScale;
-        int vscale = gGSMVScale;
-        if (hscale > 40) hscale = 40;
-        if (hscale < -40) hscale = -40;
-        if (vscale > 40) vscale = 40;
-        if (vscale < -40) vscale = -40;
+       u64 custom_display = predef_vmode[gGSMVMode].display;
+    u64 custom_syncv = predef_vmode[gGSMVMode].syncv;
 
-        u64 dx = custom_display & 0xFFFULL;
-        u64 dy = (custom_display >> 12) & 0x7FFULL;
-        u64 magh = (custom_display >> 23) & 0xFULL;
-        u64 magv = (custom_display >> 27) & 0x3ULL;
-        u64 dw = (custom_display >> 32) & 0xFFFULL;
-        u64 dh = (custom_display >> 44) & 0x7FFULL;
+    u64 dx = custom_display & 0xFFFULL;
+    u64 dy = (custom_display >> 12) & 0x7FFULL;
+    u64 magh = (custom_display >> 23) & 0xFULL;
+    u64 magv = (custom_display >> 27) & 0x3ULL;
+    u64 dw = (custom_display >> 32) & 0xFFFULL;
+    u64 dh = (custom_display >> 44) & 0x7FFULL;
 
-        int new_dw = (int)dw + (hscale * 35);
-        if (new_dw < 1920) new_dw = 1920;
-        if (new_dw > 3250) new_dw = 3250;
+    int add_w = 640 + (gGSMHScale * 32);
+    int new_dw = (int)dw + add_w;
+    if (new_dw < 1920) new_dw = 1920;
+    if (new_dw > 3840) new_dw = 3840;
+    int actual_add_w = new_dw - (int)dw;
 
-        int new_dh = (int)dh + (vscale * 8);
-        if (new_dh < 200) new_dh = 200;
-        if (new_dh > 720) new_dh = 720;
-      
-          custom_display = (dx & 0xFFFULL) |
-                         ((dy & 0x7FFULL) << 12) |
-                         ((magh & 0xFULL) << 23) |
-                         ((magv & 0x3ULL) << 27) |
-                         (((u64)new_dw & 0xFFFULL) << 32) |
-                         (((u64)new_dh & 0x7FFULL) << 44);
+    int new_dx = (int)dx - (actual_add_w / 2);
+    if (new_dx < 160) new_dx = 160;
+
+    int add_h = 112 + (gGSMVScale * 8);
+    int new_dh = (int)dh + add_h;
+    if (new_dh < 200) new_dh = 200;
+    if (new_dh > 720) new_dh = 720;
+
+    int new_dy = (int)dy + 18;
+    if (new_dy < 16) new_dy = 16;
+
+    custom_display = ((u64)new_dx & 0xFFFULL) |
+                     (((u64)new_dy & 0x7FFULL) << 12) |
+                     ((magh & 0xFULL) << 23) |
+                     ((magv & 0x3ULL) << 27) |
+                     (((u64)new_dw & 0xFFFULL) << 32) |
+                     (((u64)new_dh & 0x7FFULL) << 44);
+
+    if (add_h > 0) {
+        u64 vdp = (custom_syncv >> 32) & 0x7FFULL;
+        u64 vfp = (custom_syncv >> 43) & 0x3FFULL;
+        if (vfp > 20) vfp -= 18;
+        vdp += 36;
+        custom_syncv = (custom_syncv & 0xFFFFFFFFULL) |
+                       ((vdp & 0x7FFULL) << 32) |
+                       ((vfp & 0x3FFULL) << 43) |
+                       (custom_syncv & (0x1FFFFFULL << 53));
     }
 
 
@@ -184,7 +197,7 @@ void PrepareGSM(char *cmdline, struct GsmConfig_t *config)
                 predef_vmode[gGSMVMode].mode,
                 predef_vmode[gGSMVMode].ffmd,
                 custom_display,
-                predef_vmode[gGSMVMode].syncv,
+                custom_syncv,
                 ((predef_vmode[gGSMVMode].ffmd) << 1) | (predef_vmode[gGSMVMode].interlace),
                 (u32)gGSMXOffset,
                 (u32)gGSMYOffset,
@@ -198,7 +211,7 @@ void PrepareGSM(char *cmdline, struct GsmConfig_t *config)
         config->mode = predef_vmode[gGSMVMode].mode;
         config->ffmd = predef_vmode[gGSMVMode].ffmd;
         config->display = custom_display;
-        config->syncv = predef_vmode[gGSMVMode].syncv;
+        config->syncv = custom_syncv;
         config->smode2 = ((predef_vmode[gGSMVMode].ffmd) << 1) | (predef_vmode[gGSMVMode].interlace);
         config->dx_offset = (u32)gGSMXOffset;
         config->dy_offset = (u32)gGSMYOffset;
